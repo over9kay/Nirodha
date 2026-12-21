@@ -1,6 +1,8 @@
 # Nirodha
 
-[Play Nirodha](https://nirodha.liquidbrain.games/): a small inked world you walk through. The start page of liquidbrain.games, where a visitor chooses a game, is another project (`over9kay/liquidbrain-start`). Plain HTML, CSS and JavaScript. No build step, and the game uses no packages.
+[Play Nirodha](https://nirodha.liquidbrain.games/), a small inked world you walk through. The game runs directly from HTML, CSS and JavaScript. The [gallery](https://github.com/over9kay/liquidbrain-start) is a separate project.
+
+Returning to the project? Start with [the handoff](HANDOFF.md). The Sanctum and the four travellers are playable. [Phase 10](docs/phase-10.md) is a proposal awaiting the owner's decision. The guide below contains puzzle spoilers.
 
 ## What you can do in the game
 
@@ -12,13 +14,13 @@
 - Stones light up under the pointer (old, worn ones only faintly).
 - Tap the words of a traveller, or press **E**, **Space** or **Enter**, to read the next line. **Escape** closes the conversation. The tablets in the Sanctum offer clues as you travel.
 - Touch the pool in the Sanctum or the ringed planet on the plain to switch between day and night. A stroke of light runs round the planet as the wanderer lifts an arm. The planet rests a moment before it can be touched again.
-- Click the wilted flower near the start by day: the walker goes to it and it blooms again. At night it only stirs.
+- By day, approach the wilted flower near the desert entrance and tend it to make it bloom again. At night it only stirs.
 - Take the lantern standing in the avenue ahead of the lone door. It burns at night. Its light reveals a key in the sand south of the door, a plate showing a house and a key, and a carving near the dry tree.
 - With the key the cottage's door opens, and out steps a copy of the wanderer, exactly as it stood at the door, with whatever it carried. He goes to a door in the mountain: on foot that takes a quarter of an hour, and if the wanderer was flying when it opened the door, he flies. Click him from close by and three dots appear above him.
 - Once the copy has come out, the cottage can be entered: click it, or walk into its steps. Inside are a stove, a table with a lamp that burns at night, stairs going up to the attic, and a lost runestone on the rug. In the attic stands a tall mirror, and the one in it is all black, a shadow that does whatever the wanderer does. Every door can be gone through by clicking it or by walking right into it, and a flying wanderer lands as it steps through a door and walks in a room.
 - Follow the white rabbit to its hollow trunk and click the trunk: the walker kneels and takes a pocket watch out of the hole.
 - Once the copy has gone into the mountain, click the open door to follow him into a dark room. Click the dial on its back wall with the watch on your back: the watch is set into it, and two hands of light grow on the dial. Click the dial again and the lens comes close: drag each hand to one of the twelve marks. A few settings are times; set to one, the dial answers with a ring of light and the plain outside the door is the plain of that time. The first is the time when the avenue was new: every stone whole and the dry tree green. How to set the hands for it is cut into the foot of the third tall stone at the front, and shows by lantern light. Five past twelve is now. The pale patch on the floor is the way out.
-- Under a dry tree in the south stands Ajal, a dark hooded figure with an empty face and one clock hand that shows the real hour. Click him when you stand before him and the game ends in his embrace; a new one begins, and the tree has grown a third of its leaves.
+- Under a dry tree in the south stands Ajal, a dark hooded figure with an empty face and one clock hand that shows the real hour. Click the figure from close by to accept the embrace ending. Walking away declines it. A new journey begins and the tree gains leaves. Another ending waits beneath the plain, where the empty cloak lies.
 - At his hour, dry trees with silent figures spread along the road. Beneath the plain, smoke returns to the chimney, the copy walks backwards into the open cottage and the lantern casts shade. In the new avenue the cottage is freshly built and a pair of posts frames the torch.
 - Before the front left stone stand three small stones with runes. The others are hidden in the world. Click the stone and the view comes close; drag the runestones into its four slots. Spell the wind's name there and the wanderer flies instead of walking: it spreads its cloak like a hang glider, leans forward, pulls away to five times its walking speed within three seconds, and from there gets a little faster still for as long as it keeps flying, up to eight times. Sand is kicked up behind it, and at great speed the air shows as thin pen strokes. Under the sea of the fourth time there is no wind and that name does nothing; there the word of the Tide Halls, s, a, i, l, lifts the wanderer off the sea's bed, and it moves through the water as it flies through the air.
 - Behind the blue torch a dark passage leads through the mountain to the quarry on its far side. Four temples follow one another, each a place with a rule of its own, each giving what reaches the next.
@@ -48,7 +50,7 @@ npm start
 
 Then open http://localhost:8080/. Nothing needs installing for this. Served like this (or by the map editor, at http://localhost:4173/), the game has a debug window for testing: press the key left of the 1 (`^`). The live site does not have it.
 
-For the map editor, double-click `editor/start-editor.cmd` (or run `npm run editor`); see `editor/README.md`.
+For the map editor, double-click `editor/start-editor.cmd` or run `npm run editor`. The [editor guide](editor/README.md) explains how to keep `site/game/layout.js` and `docs/map-notes.json` together. For background work, `node editor/server.mjs --no-open` starts the server without opening the owner's browser.
 
 ### Keeping this folder up to date
 
@@ -56,7 +58,9 @@ Both start files first look on GitHub for a newer version of the game and take i
 
 ## Checks
 
-GitHub runs these on every pull request, so nothing has to be installed to get them. To run them on your own computer, run `npm install` and `npx playwright install chromium` once (this downloads a test browser), then:
+GitHub runs the file, lint and flight checks and the game visits with screenshots on pull requests and pushes to `main`. For a fresh checkout use Node.js 22, `npm ci` and `npx playwright install chromium`. On Windows you can use `npm.cmd` if PowerShell blocks the script wrapper.
+
+Follow the [background testing rules](AGENTS.md#background-game-testing) for every game test and screenshot. Use [testContext](tools/test-context.mjs) before opening pages so Pointer Lock is simulated in every frame. Keep input inside the page.
 
 | Command | What it does |
 | --- | --- |
@@ -64,9 +68,9 @@ GitHub runs these on every pull request, so nothing has to be installed to get t
 | `npm run check:files` | Missing files, unused files, anything loaded from outside the site, tools or notes that ended up in `site/` |
 | `npm run lint` | Real mistakes in the code: names that don't exist, things never used |
 | `npm run check:flight` | Flies the wanderer in a hidden browser, step by step, and fails if the flight is not as fast as `FLIGHT` in `site/game/walking.js` says, or no longer stops, turns and flies round things as it should, or if a walk no longer finds its way round stones. It also checks the wanderer’s ground contact, slide and bounce at 20 and 60 frames a second. |
-| `npm run check:game` | Opens the game in a hidden browser (phone and desktop, day and night), the game under its path and the map editor, and fails if one doesn't start |
-| `npm run shots` | The same, and saves a picture of each view to `tools/shots/` |
-| `npm run pictures` | Makes `site/share.png` from the game's opening view, and the phone icon from `site/favicon.svg` |
+| `npm run check:game` | Tests the title, new and returning journeys, interactions, quests, puzzles, day and night, phone and desktop views, the gallery path and the local editor |
+| `npm run shots` | Runs the game checks and saves the selected views to `tools/shots/` |
+| `npm run pictures` | Overwrites `site/share.png` with the avenue at night after Continue, and `site/apple-touch-icon.png` from the tab icon |
 | `npm run music` | Makes the small web versions of every track in `Music/` and writes the list the game plays from (see "Music" below) |
 | `npm run check:live` | Compares liquidbrain.games/nirodha/ with this folder (GitHub runs it after every merge) |
 
@@ -125,6 +129,9 @@ site/                     The website: only this folder is published
       quarter.js          Crooked houses, market, mills and the figure in the street
       memory.js           A replay of the wanderer's own walk
       echostones.js       The gate, falling span and two bell towers
+      homeechoes.js       Three duets near the fossil shells after the observatory
+      keepsakes.js        The miniature worlds revealed by the duets
+      orrery.js           The four planets and their cradles inside the observatory
       helm.js             The wheel, shutters and the lenses for the dome
       voyage.js           Four changing skies above the whale
       harbour.js          The landing on the back of the whale
@@ -202,7 +209,7 @@ site/                     The website: only this folder is published
       longstair.js        The way out: a long stair from the well's top gallery up to the slab west of the blue torch
       cluebowl.js         The cold bowl outside that slab, with the picture on its foot that points to the island
       flameclue.js        The plate by the torch whose picture shows the lantern lit at the blue flame
-      runes.js            The runestones, the five lost ones, and the four slots for them in a front stone
+      runes.js            The runestones, the six lost ones, and the four slots for them in a front stone
       obelisk.js          The small obelisk that holds the w: its glow, and the ring inside which the wanderer flies
       underside.js        The plain underneath: the ceiling that is the underside of the plain above, the dry tree's roots hanging from it, and the stairs down and up
       cloak.js            Ajal's empty cloak on the plain underneath, his face beside it, and the cloak as the wanderer puts it on (the second ending)
@@ -214,10 +221,10 @@ editor/                   The local map editor, see editor/README.md
 debug/                    The debug window for testing: not published, added to the game only by the
                           local servers. Open it with the key left of the 1 (see docs/how-it-works.md)
 tools/                    The start command and the checks
-docs/                     How the game works, and the design rules
+docs/                     Technical guide, design rules, map notes and the Phase 10 proposal
 experiments/              Trials kept beside the game: the plant sheet
 CLAUDE.md                 The rules for working on this project
-AGENTS.md                 Points other AI tools to CLAUDE.md and HANDOFF.md
+AGENTS.md                 Where to begin, owner preferences and safeguards for background tests
 HANDOFF.md                For someone taking the project over: where it stands and how the owner works
 start-game.cmd            Double-click to update this folder and start the game (Windows)
 package.json              The commands (npm start, npm run check) and the tools' packages
@@ -229,20 +236,20 @@ wrangler.jsonc            Cloudflare setup: publish site/ under liquidbrain.game
 
 ## How it gets online
 
-The gallery routes nirodha.liquidbrain.games to the existing Cloudflare service `liquidbrain`. Keep that binding and the existing storage keys to preserve builds and saved games. The zone redirects /liquidbrain/ to the game host. To use an older save in the original browser, open [the gallery path](https://liquidbrain.games/nirodha/) or [the previous host](https://liquidbrain.liquidbrain.games/nirodha/). Each address has its own progress.
+The gallery routes [the game host](https://nirodha.liquidbrain.games/) to the Cloudflare service `liquidbrain`. Keep that binding and both `liquidbrain.*.v1` storage keys. The old bare host and the gallery’s `/liquidbrain/` path redirect to the game host. Browser storage is separate on each origin. For an older save, use the same browser profile and try [the gallery path](https://liquidbrain.games/nirodha/) or [the explicit game path on the previous host](https://liquidbrain.liquidbrain.games/nirodha/). Opening a URL with `?reset` clears progress immediately on that origin.
 
 Cloudflare publishes the folder `site/` by itself: what is merged to `main` goes live at liquidbrain.games/nirodha/, and every other branch gets a preview address, posted on its pull request. Nothing is uploaded by hand. More in `docs/how-it-works.md` under "Publishing".
 
 ## Working on it
 
-- Rules for changes: `CLAUDE.md`.
-- The look: `docs/design-rules.md`.
-- How each part works and what its settings are called: `docs/how-it-works.md`.
-- Where the work stands, what the owner has decided and what is still open: "Picking up the work" at the end of `docs/how-it-works.md`.
+- Read [the handoff](HANDOFF.md), [owner preferences](AGENTS.md) and [project rules](CLAUDE.md) first.
+- Follow the [design rules](docs/design-rules.md) for art, typography and motion.
+- Use [How it works](docs/how-it-works.md) to trace mechanics, saves, tests and publishing.
+- See [Picking up the work](docs/how-it-works.md#picking-up-the-work) for earlier decisions and open questions.
 
 ## Music
 
-The game plays quiet music once the visitor has clicked for the first time (browsers allow no sound before that). The button beside the title turns it on and off, together with the world's small noises (steps, wind, whispers). Below the button are two lines: the left one, with a note under it, sets how loud the music is; the right one, with wind lines under it, sets the small noises. The lines show only while the pointer is over the button or the place below it; on a phone they show for a few seconds after the button was tapped.
+The game plays quiet music after the first click or key press. The button beside the title turns it on and off, together with the world's small noises (steps, wind, whispers). Below the button are two lines: the left one, with a note under it, sets how loud the music is; the right one, with wind lines under it, sets the small noises. The lines show only while the pointer is over the button or the place below it; on a phone they show for a few seconds after the button was tapped.
 
 To add a track:
 

@@ -10,7 +10,8 @@ import { SITE, LIVE, RULES, published } from "./site.mjs";
 const TRIES = +process.env.LIVE_TRIES || 12;        // how often to look
 const PAUSE = +process.env.LIVE_PAUSE || 60;        // seconds between two looks
 const base = (process.env.LIVE_URL || LIVE).replace(/\/+$/, "");
-const TEXT = /\.(html|js|mjs|css|txt|json|svg)$/;
+// The bundled license is plain text too. A Windows checkout may give it CRLF.
+const TEXT = /\.(html|js|mjs|css|txt|json|svg)$|^vendor\/three\/LICENSE$/;
 // line endings may differ between a Windows clone and the server; that is not a difference
 const same = (file, a, b) => TEXT.test(file) ? a.toString("utf8").replace(/\r\n/g, "\n") === b.toString("utf8").replace(/\r\n/g, "\n") : a.equals(b);
 

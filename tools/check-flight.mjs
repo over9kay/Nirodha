@@ -23,6 +23,7 @@
 
    Needs Playwright (npm install, then npx playwright install chromium). */
 import { serve } from "./site.mjs";
+import { testContext } from "./test-context.mjs";
 
 const WAIT = 30000;        // how long the page may take to start, in ms
 const STEP = 1 / 60;       // the length of one step of the game, in seconds
@@ -207,7 +208,8 @@ const measure = async ({ STEP, SCREENS, TURN, LONGEST, CIRCLE, STONE, HELD, WALL
 
 const site = await serve();
 const browser = await chromium.launch();
-const page = await browser.newPage();
+const context = await testContext(browser);
+const page = await context.newPage();
 const failures = [], fail = (what) => failures.push(what);
 let m = null;
 try {
