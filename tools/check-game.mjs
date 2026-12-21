@@ -16,6 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { REPO, GAME, serve } from "./site.mjs";
+import { testContext } from "./test-context.mjs";
 
 const SHOTS = process.argv.includes("--shots");
 const OUT = path.join(REPO, "tools", "shots");
@@ -315,7 +316,7 @@ catch { console.error("Playwright is not installed. Run:  npm install  and then 
 const site = await serve();                 // as visitors get it
 // the map editor is started with its own server, exactly as start-editor.cmd does on the owner's computer
 const EDITOR_PORT = 4100 + Math.floor(Math.random() * 800);
-const editor = spawn(process.execPath, [path.join(REPO, "editor", "server.mjs"), "--no-open"], { env: { ...process.env, PORT: String(EDITOR_PORT) }, stdio: ["ignore", "pipe", "inherit"] });
+const editor = spawn(process.execPath, [path.join(REPO, "editor", "server.mjs"), "--no-open"], { windowsHide: true, env: { ...process.env, PORT: String(EDITOR_PORT) }, stdio: ["ignore", "pipe", "inherit"] });
 await new Promise((ok, no) => { editor.stdout.once("data", ok); editor.once("exit", () => no(new Error("the editor's server did not start"))); });
 const local = { url: `http://localhost:${EDITOR_PORT}`, close: () => editor.kill() };
 const browser = await chromium.launch();
@@ -410,7 +411,7 @@ const fromTitle = async (page, { name, save, phone, shot, motion, confirm }) => 
 };
 
 const visit = async ({ name, url, size = DESKTOP, save, ready, action, confirm = false, phone = false, socket = false, shot = SHOTS, shell = false, rise = false, roof = false, board = false, pair = false, helm = false, dome = false, homeEcho = false, fly = false, motion = false, inside = "/" }) => {
-  const context = await browser.newContext({ viewport: size, hasTouch: phone, reducedMotion: motion ? "no-preference" : "reduce", deviceScaleFactor: 1 });
+  const context = await testContext(browser, { viewport: size, hasTouch: phone, reducedMotion: motion ? "no-preference" : "reduce", deviceScaleFactor: 1 });
   if (save !== undefined) await context.addInitScript(([key, value]) => {
     try { value ? localStorage.setItem(key, value) : localStorage.removeItem(key); } catch { /* no storage: a new game */ }
   }, [KEY, save && JSON.stringify({ night: false, ...save })]);

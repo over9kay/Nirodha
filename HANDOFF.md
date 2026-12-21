@@ -1,120 +1,74 @@
-# Handoff: taking over Nirodha
+# Nirodha handoff
 
-For an AI (or a person) picking up this project without having seen the work so far. Written 14 December 2026. It is a map: the full rules are in `CLAUDE.md`, how every part works is in `docs/how-it-works.md`, the look is in `docs/design-rules.md`. Read those three before you change anything.
+Read this first after a new chat or a context reset. Then read [CLAUDE.md](CLAUDE.md), the [design rules](docs/design-rules.md) and [Picking up the work](docs/how-it-works.md#picking-up-the-work). [README.md](README.md) lists controls, commands and files. [How it works](docs/how-it-works.md) contains puzzle spoilers and implementation details.
 
-## What it is
+## Where to resume
 
-Nirodha is a small browser game: an inked plain, drawn like ink on paper, that a little cloaked wanderer walks through. An illustrated title page leads into play. The player learns by exploring, listening to travellers and trying things in the world. It is the owner's game (Kay Hrastnik, a game designer in Graz, Austria), who works on Windows and is not a programmer by trade.
+**The playable game includes the Sanctum and the four travellers.** The most recent gameplay checkpoint for this handoff is [#137](https://github.com/over9kay/Nirodha/pull/137), commit `37884b5`. It shipped after the six parts of Phase 9, the movement and shading pass and the nearby action controls. Both the GitHub Check and Live site workflows passed on that release. A documentation or tooling merge can put `main` ahead of that gameplay checkpoint.
 
-- Live: https://nirodha.liquidbrain.games/ (the game's own address, given out by the start page) and https://liquidbrain.games/nirodha/ (the path on the gallery domain; a browser keeps a separate saved game for each of the two).
-- Repository: `over9kay/Nirodha` (this one). Only the game.
-- Built with plain HTML, CSS and JavaScript modules and a bundled copy of three.js (`site/vendor/three/`, r170). No build step, no packages in the game, nothing loaded from other sites. Every figure, plant and stone is made from numbers and curves in code; no models or stored drawings.
+**Phase 10 is a proposal awaiting the owner's decision.** The last design conversation suggested [The Forgotten Road, 10A through 10F](docs/phase-10.md). No implementation has been requested yet. The owner's earlier approval to finish Phase 9 and permission to merge green work do not authorize a new phase. If asked what's next, start with that outline. If asked to build, follow the scope in the latest request.
 
-## The owner's other projects (each in its own repository)
+Before editing, check `git status -sb`, `git log -5 --oneline`, `git fetch origin main` and `git log --oneline HEAD..origin/main`. Check for another assistant's work and open pull requests. Preserve every local change, especially `site/game/layout.js` and `docs/map-notes.json`. Read the relevant map notes before working on an object. The owner edits the world locally. Each approved step normally gets its own PR. Adopt both editor files together when asked, without hand edits. Work on a branch and return the shared checkout to an up-to-date `main` once the work lands.
 
-- **`over9kay/liquidbrain-start`**: the start page of liquidbrain.games, where a visitor picks a game, and the site's Impressum (German legal notice and privacy text) for every game. Its Worker holds the domain and the games' own addresses (`<name>.liquidbrain.games`). Its `README.md` explains the routing and how a game is added. If this game ever loads something from outside the site, the privacy text there must change.
-- **`over9kay/bennikay`**: "Harald gets high", a game the owner shares with a second developer. It has its own `AGENTS.md` with stricter rules, its own merge rule among them: read and follow it there.
-- Other games on the start page (Sunbreak, SpaceZer0) live elsewhere and are not part of this handoff.
+## Project and saves
 
-The owner has a local clone of each on a Windows PC. Leave each on `main` when you finish; the owner's map editor writes into the Nirodha folder, so never discard changes found there (back them up and ask). That PC has no `gh` command.
+- [Play Nirodha](https://nirodha.liquidbrain.games/) or open [the gallery path](https://liquidbrain.games/nirodha/). This repository is [over9kay/Nirodha](https://github.com/over9kay/Nirodha). The owner's Windows checkout is `C:\AIProjects\Nirodha`.
+- The gallery, legal notice and custom subdomain routing live in [over9kay/liquidbrain-start](https://github.com/over9kay/liquidbrain-start). The Nirodha Worker is still named `liquidbrain` and serves `/nirodha/`. Keep that binding. Only `site/` contains public assets. Keep the other games in their own repositories. In particular, `over9kay/bennikay` is shared with another developer and has different rules for merging. Follow its own `AGENTS.md` there.
+- Saved progress and sound live in the player's browser under `liquidbrain.progress.v1` and `liquidbrain.sound.v1`. Each origin has its own storage. To recover older progress in the same browser profile try the gallery path or [the old host with the explicit path](https://liquidbrain.liquidbrain.games/nirodha/). The bare old host redirects to the new host. Keep the keys and give new fields safe defaults.
+- Continue restores the saved position. New journey asks for confirmation before replacing progress. **Opening a URL with `?reset` immediately clears progress on that origin.** Never use it to inspect a player's save. Test in isolated profiles.
+- Nirodha is a procedural browser game. No runtime packages, external requests or build step. The bundled three.js is r170. The art uses thin pen outlines, flat washes and drawn shadows. Maintain the day, night and reduced-motion versions.
 
-## Where the files are
+## What shipped
 
-- `site/` is the website, and only it is published. `site/index.html` is the game's page.
-- `site/game/scene.js` is the game itself: it builds the world part by part and holds the rules of play (clicks, saving, day and night, rooms, the loop). Beside it: `kit.js` (shared helpers, colours, sun, shadows), `lens.js` (camera), `walker.js` and `walking.js` (the figure and how it finds its way, walks and flies), `pen.js` (how every line is inked), `characters.js`, `progress.js` (the saved game), `sounds.js`, `music.js`, `steer.js`, `reset.js`, `unravel.js`.
-- `site/game/world/` has one file per thing in the world, each exporting `makeX(kit)`. The file map in `README.md` says what each one is.
-- `site/game/layout.js` and `docs/map-notes.json` are written by the owner's local map editor (`editor/`). Never edit them by hand. "Adopt my map changes" means taking both files from the owner's clone.
-- `debug/` is the owner's local test window (key left of the 1, local servers only). Never published.
-- `tools/` holds the local server and the checks; `worker/index.js` is the small script Cloudflare runs in front of the game.
+| Change | Where to look |
+| --- | --- |
+| The plain, four temples, four times, two endings | [Technical guide](docs/how-it-works.md), `site/game/scene.js`, `world/` under `site/game/` |
+| Phases 6–8 | Temple artwork, fossil-shell travel, the SAIL ascent and the bell roof above the sea |
+| Phase 9A–9F, [#129](https://github.com/over9kay/Nirodha/pull/129) through [#134](https://github.com/over9kay/Nirodha/pull/134) | Board the whale, explore the Silent Harbour, record echoes, chart four skies, solve the observatory and bring three duets home. Save state lives in `progress.harbour`. |
+| [#135](https://github.com/over9kay/Nirodha/pull/135) and [#136](https://github.com/over9kay/Nirodha/pull/136) | Walking, cloth, flight and shade. One action and an ink marker appear within reach. Use E or the lower-right button. Clicks and taps still work. Runes and clock hands are dragged. |
+| [#137](https://github.com/over9kay/Nirodha/pull/137) | Title, skippable awakening, overgrown Sanctum, lone gate, four animated travellers, conversations, optional riddles, paired shortcuts and the bell coda. Save state lives in `progress.tales`. |
 
-## Running and checking
+### First steps and late game
 
-```
-npm start            the game at http://localhost:8080/ (start-game.cmd does this on Windows, after updating the folder)
-npm run editor       the map editor at http://localhost:4173/editor/
-npm install          once, then: npx playwright install chromium
-npm run check        file check, linter, flight check, game start check: all four must pass
-npm run shots        pictures of fixed views in tools/shots/, to show the owner
-```
+1. Choose Begin. Talk to Little Eclipse and ring the bronze bell in either order. The pool turns the sky and the tablets offer clues. The arch opens onto the desert. A returning player can reach the same court from the lone arch on the plain.
+2. The lantern stands ahead. The key lies south of the arch, revealed by its light at night. The key opens the cottage. The copy goes to the mountain. Follow the white rabbit to the hollow tree for the watch. The watch belongs in the mountain dial.
+3. The first stone on the left has four slots. Take W from the small obelisk and use it with I, N and D for flight. AJAL reveals the trapdoor to the plain underneath and LAJA calls the figure back. The two endings are the embrace and the empty cloak. The wanderer and Ajal stay silent. Keep Ajal unnamed in dialogue and the interface. Preserve the carved अजल clue.
+4. Take a cold lantern to the torch by day. The blue flame opens a safe route through the mountain to the quarry. The Lamp Well gives the warm flame, the Wind Ruins the sundial pointer, the Ring of Hours the third hand and the Tide Halls the S rune. In the fourth time, SAIL leads up to the bell roof and the harbour. See [Above the sea](docs/how-it-works.md#above-the-sea-phase-8) and [The Silent Harbour](docs/how-it-works.md#the-silent-harbour-phase-9).
+5. The travellers' stories run alongside that journey. Find the fox in the court, the child by the obelisk, the sailor east of the avenue and the Seamstress in the quarry. Each completed story unlocks a two-way shortcut. Ring the bronze bell again after all four. That scene leaves the game playable. See [the precise solutions and save fields](docs/how-it-works.md#the-sanctum-and-the-four-travellers).
 
-GitHub runs the same checks on every pull request ("Check" workflow). A failing check is fixed, never switched off.
+## Finding the work
 
-The game start check opens the game from about 190 saved views, one after the other, and takes 15 to 20 minutes on a slow machine and about 15 on GitHub (the workflow's limit is 30 minutes; every new view adds a few seconds). Don't change files while it runs: it serves them as they are.
+- `site/game/scene.js` joins the world, rules, inputs, transitions and saving. `kit.js` supplies shared materials, stage and part registration. `lens.js`, `pen.js`, `characters.js`, `walker.js` and `walking.js` cover framing, rendering, movement and cloth. Use `part()` and `put()` for editable world objects.
+- The title uses `title.js` and `site/title.css`. Actions use `actions.js` and `action-button.js`. Conversations and scenes use `encounter.js` and `site/encounter.css`. `tales.js` holds the riddles and saved defaults. `world/sanctum.js` and `world/pilgrims.js` place everything. `world/strangers.js` and `world/stranger-ink.js` link the four individual drawing modules.
+- The owner's revised studies are local in `tools/shots/four-strangers/`. Older messages use the previous folder name. Read `Character guide.md`, `Day-HD.png`, `Night-HD.png` and the revised functions in `Four strangers.html` if available. The tracked drawing code remains the reference on a clean clone. Keep the Seamstress exactly twice as tall as the wanderer (ground to shell crest against ground to hood), the sleeping fox's night shadow, the child's kite pulling against the wind and the old man's folded paper boat.
+- `tools/shots/` and the original `Music/` are ignored by Git. Preserve them on the owner's machine. The browser only needs tracked assets. Original music stays local. Use `npm run music` only when updating tracks.
+- `debug/` and `editor/` are local tools. The debug window opens with the key left of 1 in the locally served game. Its flags and location list can test advanced saves. The map editor has its own [guide](editor/README.md).
 
-## How changes land and go live
+## Testing and publishing
 
-1. Work on a branch, open a pull request, run `npm run check`.
-2. Show the owner pictures (by day and by night, phone and desktop, and the still version if it moves). Cloudflare posts a preview address on the pull request.
-3. Squash-merge once the checks are green. The owner said on 13 December 2026: "dont ask for merging anymore, just merge whenever you think is right". Tell them what went live.
-4. Cloudflare Workers Builds publishes `main` by itself (Worker `liquidbrain`). Look for the "Workers Builds: liquidbrain" check on the merge commit and the "Live site" workflow. Cloudflare has missed merges before; the fix is under "Publishing" in `docs/how-it-works.md`.
-5. Anything in the Cloudflare dashboard is done by the owner by hand: they use the Vivaldi browser, where browser automation does not reach. Give them exact click steps (for example Workers & Pages > the Worker > Settings > Domains & Routes).
+Use Node.js 22 as in CI. For a fresh clone use `npm ci` and `npx playwright install chromium`. On Windows, `npm.cmd` works if PowerShell blocks the script wrapper.
 
-Update `docs/how-it-works.md` and `README.md` in the same pull request as the change they describe.
+- `npm start` serves the game at http://localhost:8080/. The owner can launch the editor at http://localhost:4173/editor/ with `npm run editor`. Use `node editor/server.mjs --no-open` for background work. The Windows launchers also try to update the checkout.
+- Follow [AGENTS.md](AGENTS.md) for all background tests. Use `testContext` from `tools/test-context.mjs` before creating any Playwright page, including one-off screenshots. Keep input page-scoped. Avoid old ad hoc scripts that bypass this helper.
+- Run `npm run check` before merging. The four stages cover files, lint, flight and game checks. At this checkpoint there are 229 browser visits including the path and editor. Allow roughly 20–25 minutes. Keep the tested source stable. `npm run shots` also saves pictures. Inspect day, night, phone, desktop and still views for visual changes.
+- Open a PR and squash-merge when the checks are green. The owner authorized routine merges. Verify the Cloudflare **Workers Builds: liquidbrain** check and GitHub **Live site** workflow on the merge commit. `npm run check:live` compares the gallery path. Check the public subdomain separately, allowing for its gallery and legal links. See [Publishing](docs/how-it-works.md#publishing).
 
-## How the owner likes to work
+## Working with the owner
 
-- **Short asks, your best reading.** The owner often writes one line. Take the most likely reading, build it, and say which reading you chose and what was your own call.
-- **Open questions as choices.** When a decision is the owner's, ask with a few multiple-choice options and a recommendation, not an open question.
-- **"pause" and "continue".** "pause" (for example "pause after 4b") means finish the current step or pull request, then build nothing more until the owner writes "continue". A "checkpoint" is the merged commit on `main`; name it to the owner.
-- **One step, one pull request, with pictures.** Larger work is split into numbered steps (1a, 1b, ...) from a plan the owner has approved.
-- **Plain words.** Explain in plain language; the owner judges by pictures and by playing the preview.
+- Explain in plain words and show pictures for visual changes. Keep replies and drafted text free of emoji and emoticons. Give a clear opinion when asked. Distinguish your choices from the owner's instructions.
+- If a decision belongs to the owner, offer a few choices and a recommendation. For approved work, continue through testing and release. A request to pause after a step means finish that step, record its checkpoint and wait. A checkpoint is the merged commit on `main`.
+- Give the player freedom to explore. Without progress the journey may be long and hard. Steer through visible clues and let players choose their route. The owner cites Dark Souls 1 and 3 for how temples connect and open meaningful shortcuts back. Preserve exploration and the quiet view. Keep playtime and distance hidden. The lens normally looks north. The owner designs clues outside its view. The wanderer's legs have knees and no feet. Its hands stay tucked away while walking. The original owner decisions and outstanding design choices are in [Picking up the work](docs/how-it-works.md#picking-up-the-work).
 
-## The owner's design rules for the game
+## Unresolved design choices
 
-These are decided. Don't reopen them without being asked (the full list is "What the owner has decided" in `docs/how-it-works.md`).
+The owner can still decide the purpose of the blank stone under the hour tower, whether to enlarge the mountain dial and whether its room should lead somewhere else. Earlier working assumptions remain documented under “Loose ends” in the technical guide. The [temple design history](docs/temple-history.md) preserves the early decisions step by step.
 
-- Ink on paper: every line is a pen stroke that holds still; hatching on shade sides only; colours from tokens in `site/styles.css`, always as a day and night pair.
-- The illustrated title page and its controls go away when play begins. Keep the view clear apart from the title, hint, Impressum link, words in the world, sound button and volume lines. The nearby action, speech balloon, Skip button, touch stick and three-finger start-over question appear only when needed.
-- The lens (camera) always looks north and never tilts. The owner designs with what is in and out of view: "the real progress lies outside his view".
-- The game should grow "incredibly big over time" with "larger and more bizzare secrets". Much is reachable from the start but usable only by a player who knows how; progress is slow unless the player thinks about the clues.
-- "Player must always be free to go anywhere; without progress it is just long and hard; steer without dictating." Guide by what is seen, never by blocking or telling.
-- Day and night matter: some things show only by day, some only at night or by lantern light.
-- The temples follow Dark Souls 1 and 3 level design: connected places, shortcuts back. Level design and visuals come first.
-- The wanderer has no feet and no swinging hand. Ajal, the dark figure under the dry tree, never speaks and is never named by the game.
-- Every new animation has a still version for visitors who ask for reduced motion.
-- The saved game (`liquidbrain.progress.v1`) must keep loading old saves: a new field gets a default.
-- Music is the owner's own; it is added with `npm run music` from the `Music/` folder on the owner's PC (never committed), and each file is labelled as coming from liquidbrain.games.
-- No new game in this project; other games get their own repository.
+## Earlier plans outside this repository
 
-## The game's progression so far
-
-The main journey follows the walkthrough below. The newer stories also lead back to the opening court.
-
-A first journey begins in the Sanctum. Meet Little Eclipse and ring the bronze bell in either order to open the gate. A lone arch in the avenue leads back. Continue resumes an existing game where it was left. Four travellers each offer a story and an optional shortcut home. See “The Sanctum and the four travellers” in `docs/how-it-works.md`.
-
-1. **The plain.** The avenue of stones, the planet that switches day and night, the flower, the lantern, the key and the cottage, the wanderer's copy, the rabbit and the pocket watch, the door in the rock and its dial, the times of the plain (the avenue when it was new), the runestones and the words spelled in the front stone's slots (WIND to fly; AJAL for the door in the ground where Ajal stood; LAJA to call him back), Ajal and his embrace (one ending), the plain underneath and the empty cloak (the other ending), the stone windows and the stone room, the dark passage and the blue flame.
-2. **The quarry** on the mountain's far side, and **the Lamp Well** under it (temple 1): the lantern's shadows are solid; it gives the warm flame.
-3. **The Wind Ruins** on the island in the sky (temple 2): reached on the warm air of a bowl that the warm flame lights; it gives the sundial's pointer, and a stone ring up there looks at the round in the north-east.
-4. **The Ring of Hours** in the north-east (temple 3): one place in three times, turned by setting the pointer into its sundials; it gives the third clock hand.
-5. **The fourth time**: the third hand on the dial reaches a time when the sea stands over the plain. **The Tide Halls** (temple 4) lie under a stair in the sea's bed, which opens when the lantern with the blue flame is set into the ring before it (the lantern stays up there). Their rule is the tide: wheels raise and lower the water, and floats rise with it. They give the runestone S, and SAIL in the slots moves the wanderer through the water of the fourth time, and nowhere else.
-6. **Above the sea.** Swim up through the shoal in the avenue with SAIL. A town rides on a whale. The bells wake it and call a ferry back to the mountain. The pool leads down even before any bell has sounded. See Above the sea in the technical guide.
-7. **The Silent Harbour.** Board the whale by its hanging stair. The striped southern landing leads back to the roof.
-
-Phase 6 gives each temple a distinct drawing. The room names, puzzle rules and save format stay the same. See the four temples in ink in the technical guide.
-
-## The plans and the walkthrough (outside the repository)
-
-The owner holds these as Claude Docs (claude.ai). Another tool may not be able to open them; ask the owner for a copy if you need one.
+These owner-held Claude documents record earlier proposals and a walkthrough. They can require access from the owner's account. Use the checked-in guides for current behaviour and treat open design calls in old plans as proposals.
 
 - Game progression and puzzle ideas: https://claude.ai/artifact/K51oqjZWeL49tNf6wvpCB6
 - The three temples: https://claude.ai/artifact/Xc8KwdJgwLhCHQBXSGPdPa
 - The fourth time: https://claude.ai/artifact/2rqk4QLCrXFtvLFsmzG8rs
 - The temple under the sea: https://claude.ai/artifact/LQzywKbZnfGFbqgsAQpRfh
 - Walkthrough (the full solution in play order): https://claude.ai/artifact/HZUKyhpw8toNtBYiUU6efz
-
-Each plan has an "Open calls" table: what is still Claude's proposal and not yet confirmed by the owner.
-
-## Recent changes
-
-Nirodha keeps the original progress and sound keys. Progress stays in the browser on each origin. The old subdomain's /nirodha/ path still opens the game with saves kept there. The game has the reversed plain, the returning copy, the lantern’s shade, the trees at his hour and the newly built cottage and torch posts. In the Ring, check the sundial against the watch and the planet. The first dune can be crossed on foot. The new sounds obey the effects volume. The shells and the bell tune have their own fields. Older games begin with those two discoveries still ahead.
-
-Phase 7 added optional return journeys between three fossil shells. A new game keeps no lit pearls. Older saves still work. The temple entrances, clues and click targets have had a playtest pass. See Discovery and return journeys in the technical guide.
-
-Phase 9 continues beyond the bell roof. A stair leads up to the Silent Harbour. The echo stones, changing skies and four glass charts open the observatory. The rabbit there gives the traveller echoes at three places near the fossil shells. All six steps are described in “The Silent Harbour” in `docs/how-it-works.md`. The current save key remains unchanged. The new fields live together in `progress.harbour`. No local recordings or images are uploaded. Start on the roof or at any new location using the local debug window.
-
-## Open ends
-
-- The blank stone in the room under the hour tower may become a runestone for a later word; which rune and which word is the owner's to decide.
-- The dial room behind the door in the rock: whether the dial should be larger and whether the room leads anywhere is open.
-- Distance walked and play time are saved for later mechanics and must never be shown.
-- Many details are Claude's guesses that the owner has not confirmed; they are listed under "Loose ends" at the end of `docs/how-it-works.md`. Don't treat them as decided, and don't change them unasked either.

@@ -1,52 +1,63 @@
-# Map editor (only on your own computer)
+# Nirodha map editor (only on your own computer)
 
-A small editor for the homepage scene: pick a stone, the cottage, a tree, the rabbit, the flower, the lantern, the key, the old stone with the name, a cluster of plants or the starting point, then move it, turn it, change its size, copy it or write a note on it. Switch between the game's places (the times, the plain underneath, the room in the rock) under **Scene**. It is not part of the published site.
+Use the editor to arrange the game's places and leave notes for whoever works on them next. Pick a stone, a tree or the cottage to see what you can move, turn, resize or copy. The editor stays on your computer.
 
 ## Start it
 
-1. Open the site's folder on your PC and go into `editor`.
-2. Double-click `start-editor.cmd`. A black window opens and stays open, and the editor opens in your browser at http://localhost:4173/editor/
+1. Open the Nirodha folder on your PC and go into `editor`.
+2. Double-click `start-editor.cmd`. Leave the black window open while you work. The editor opens in your browser at [localhost:4173/editor/](http://localhost:4173/editor/).
 3. When you are done, close the black window.
 
-Before the editor starts, the folder is brought up to the newest version of the game when that is safe. Map changes you have saved but not yet handed over are never overwritten: if the newest version changes `layout.js` too, nothing is updated and the black window says so.
+On `main`, the launcher checks GitHub for a newer version before opening the editor. If the update would overwrite changes you saved locally, the window lists the files in the way and the editor starts with what you have.
 
-It needs Node.js. If the black window says Node.js is missing, install the LTS version from https://nodejs.org and double-click again.
+If the window says Node.js is missing, install the [LTS version](https://nodejs.org/) and double-click again.
+
+From a terminal in the Nirodha folder, `npm run editor` starts the editor without checking for updates. For background work use `node editor/server.mjs --no-open` to start the same server without opening a browser. Ctrl+C stops it.
+
+## Find a place
+
+**Scene** opens on **The plain, now** the first time. The editor remembers the last scene you picked when browser storage is available. The list under **Things** changes with the scene.
+
+- For the opening of a new game, choose **The overgrown Sanctum**. The wanderer wakes inside it. To change where the wanderer steps out into the desert, choose **The plain, now** and move **Lone door to the Sanctum**.
+- The plain has views of the new avenue, Ajal's hour, the garden and grove of the Ring of Hours, and the distant future under water. The editor draws that last view dry. The plain underneath has its own view at Ajal's hour too.
+- You can also visit the room in the rock, the cottage and attic, the third stone, the dark passage, the quarry and the rooms of the Lamp Well and Tide Halls. Look for **The observatory of little worlds**, **The Silent Harbour** and the roof of the three bells in the same list.
+
+The old **Where a new game starts** marker on the plain sets the flower's default position a few steps away. Moving that marker moves the flower and the runestone at its foot. A saved game keeps its own flower position. The Sanctum and the lone door each have their own entry point.
 
 ## Use it
 
-- Click a thing in the picture, or pick it from the list on the right (the view jumps to it).
-- **Move / Turn / Size** (keys 1, 2, 3) choose what the coloured handles do. Drag a handle. Hold Shift while dragging to snap to whole steps.
-- Or type exact numbers into the fields: X and Z are the place on the map, Turn is in degrees, Width / Height / Depth are the size.
-- **The island in the sky** is clicked where you see it, up in the air. It has a third arrow (green, up and down) and the field **Up**: how high above the ground its underside hangs. From the top view it is hidden so that it does not cover the map, and shown while it is the thing selected.
-- **Drag the ground** to move the view, **right-drag** to look around, **mouse wheel** to zoom, arrow keys or WASD to slide. **Top view** looks straight down. F looks at the selected thing.
-- **Undo / Redo**: Ctrl+Z / Ctrl+Y. **Back to original** (or Delete) puts the selected thing back where the code places it.
-- A dot in the list marks everything you have changed, a ✎ everything that has a note.
-- **Scene** (at the top) shows another of the game's places: the plain now, the plain when the avenue was new, the plain underneath (also at Ajal's hour, when his cloak there is cloth), or the room behind the door in the rock. The list then holds only what is there.
+- Click a thing in the picture or pick it from the list on the right to bring it into view. A dot marks a change and a pencil marks a note.
+- **Move / Turn / Size** (keys 1, 2, 3) choose what the coloured handles do. Drag a handle. Hold Shift to snap movement to whole steps, turns to 15 degrees and scale to tenths.
+- Or type exact numbers into the fields. X and Z give the place on the map, Turn is in degrees, and Width, Height and Depth give the size.
+- Pick the island in the sky or choose **Flying island (the Wind Ruins, seen from the plain)** from the list. Its green arrow and the **Up** field set how high its underside hangs. In **Top view** it stays out of the way unless selected.
+- **Drag the ground** to move the view, **right-drag** to look around, use the **mouse wheel** to zoom or the arrow keys or WASD to slide. **Top view** looks straight down. F looks at the selected thing. The planet and clouds step aside when you look down at the map.
+- **Night** shows how things look after dark.
+- **Undo** with Ctrl+Z and **Redo** with Ctrl+Y. **Back to original** (or Delete) puts the selected thing back where the code places it.
 
 ## Copy
 
-**Copy** (Ctrl+D) puts a copy of the selected thing beside it, turned and sized like it, and selects the copy so you can drag it straight away. Today stones and clusters of plants can be copied; for other things the button stays grey. A copy is a whole stone or cluster of its own: it throws its shadow, glows, and the wanderer walks round it. **Remove copy** (or Delete) takes a copy away again.
+**Copy** (Ctrl+D) puts a copy beside the selected thing, turned and sized like it, and selects the copy so you can drag it straight away. You can copy avenue stones and clusters of plants. The button stays grey for other things. **Remove copy** (or Delete) takes the copy and its note away.
 
 ## Notes
 
-Under the selected thing are two boxes: **Description** (what it is) and **Instructions** (what should be done with it). Anything you write there is saved with Save into `docs/map-notes.json`, which Claude reads before working on that thing. Notes are never shown in the game. Undo takes a note back once you have left its box.
+Use **Description** to say what the selected thing is and **Instructions** to say what you want done with it. Leave the box before using Undo to take a note back. The notes stay out of the game.
 
-## Save
+## Save and hand over
 
-**Save changes** (Ctrl+S) writes your changes into `layout.js` (in the folder `site/game`) and your notes into `map-notes.json` (in the folder `docs`). Unsaved work survives a reload of the editor page.
+**Save** (Ctrl+S) writes both files in your Nirodha folder.
 
-To walk through the result as a visitor would, open http://localhost:4173/ (the link "the site itself" in the editor) and reload it after saving.
+- [site/game/layout.js](../site/game/layout.js) holds the map changes the game uses.
+- [docs/map-notes.json](../docs/map-notes.json) holds your descriptions and instructions for the next assistant.
 
-To put the changes on the live site, tell Claude in the project: "adopt my map changes". Claude takes that `layout.js` from your folder and puts it into the site (or commit and push `layout.js` yourself).
+Unsaved changes can survive a reload in the same browser. **Discard unsaved changes** returns to the last saved map and notes. If the editor reports that it downloaded the files instead, put each one in the folder shown above.
+
+To walk through the result, open [the site itself](http://localhost:4173/) from the editor and reload that page after saving. The game opens at the title screen. Choosing a scene in the editor leaves your game progress alone.
+
+To have the changes published, tell the assistant working in your Nirodha folder “adopt my map changes”. Hand over **both files together** as the editor wrote them. If you use Git yourself, include changes to both files in the same commit and push it for review. Only the layout goes on the live site.
 
 ## Good to know
 
-- Ajal always stands in the shadow of the dry tree: move the tree and he comes along.
-- The flower stands a few steps from where a new game starts: move the start and the flower comes along. Someone who has played before keeps their flower where it was.
-- The three tall stones at the front are "Front stone 1 to 3"; the others are numbered from the front.
-- **Night** shows the scene by night, so you can place things by their night look too.
-- The first view is the game's own. As soon as you look down at the map, the planet and the clouds step aside.
-- "Not editable yet" at the end of the list names what can't be moved here: the sky, the ground, the air and the wanderer's copy that comes out of the cottage. Of the mountain only its door can be moved, east and west along the wall.
-- The key and the plate beside it stand south of the start, each to be moved by itself. The footprints by the key point toward the cottage: move the cottage or the key and they turn with it.
-- The editor shows the map as a new visitor finds it.
-- New things added to the scene later appear in the list by themselves.
+- Move the dry tree and Ajal comes along in its shadow.
+- The three tall stones at the front are numbered **Front stone 1** to **Front stone 3**. The others are numbered from the front.
+- The key and its plate can be moved separately. Move the cottage or the key and the footprints by the key turn towards the cottage.
+- **Not editable yet** lists parts of the world you can see but cannot move. On the mountain you can slide both the door in the rock and the slab west of the torch along the wall.
